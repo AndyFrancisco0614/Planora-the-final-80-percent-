@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ============================= -->
+<!-- BASIC PAGE CONFIGURATION      -->
+<!-- Sets character encoding and responsive layout -->
+<!-- ============================= -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Planora's Academic Planning Simulator — plan your semester, explore majors, and track your academic journey at UMass Boston." />
+<meta name="author" content="Planora APS" />
+
+<!-- Browser tab title -->
+<title>APS Home</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='10,40 60,20 110,40 60,60' fill='%231e293b'/%3E%3Crect x='35' y='60' width='50' height='14' rx='7' fill='%23334155'/%3E%3Ccircle cx='18' cy='44' r='4' fill='%233b82f6'/%3E%3Crect x='25' y='70' width='70' height='40' rx='8' fill='%23ffffff'/%3E%3Crect x='25' y='70' width='70' height='10' fill='%231d4ed8'/%3E%3Crect x='75' y='85' width='30' height='30' rx='6' fill='%231e3a8a'/%3E%3Cpath d='M82 100 L90 108 L103 90' stroke='white' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+
+<!-- Public Sans Font -->
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Global stylesheet shared with simulator dashboard -->
+<link rel="stylesheet" href="styles.css">
+
+<style>
+/* ========================================= */
+/* INTRO PAGE SPECIFIC STYLES                */
+/* These styles only affect the landing page */
+/* ========================================= */
+
+/* Main hero section container
+   Centers intro card vertically and horizontally */
+
+body{
+  font-family: "Public Sans", sans-serif;
+}
+
+.navlinks a{
+  font-size:16px;
+  font-weight:800;
+}
+
+
+.brand svg{ width:64px; height:64px; }
+.brand{ display:flex; align-items:center; gap:14px; }
+.brand span{ font-size:26px; font-weight:800; }
+@media (max-width:520px){
+  .brand svg{ width:34px !important; height:34px !important; }
+  .brand span{ font-size:17px !important; }
+}
+@media (max-width:380px){ .brand span{ display:none !important; } }
+
+
+.hero{
+  min-height:calc(100vh - 72px); /* Full screen minus navbar height */
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px 20px;
+}
+
+/* Optional: slightly different hero "feel" in dark mode */
+[data-theme="dark"] .hero{
+  background: transparent; /* keep consistent with your global background */
+}
+
+/* Intro information card
+   Acts as main welcome panel */
+.introCard{
+  background: var(--panel);                 /* ✅ variable-based for dark mode */
+  color: var(--text);                       /* ✅ variable-based for dark mode */
+  max-width:850px;
+  width:100%;
+  border-radius:18px;
+  padding:40px;
+  border: 1px solid var(--line);            /* ✅ consistent border in both modes */
+  box-shadow: var(--shadow);                /* ✅ matches your system style */
+  text-align:center;
+}
+
+/* Main headline text */
+.introCard h1{
+  font-size:42px;
+  margin:0 0 10px;
+}
+
+/* Subtitle paragraph below headline */
+.subtitle{
+  font-size:18px;
+  color: var(--muted);                      /* ✅ variable-based for dark mode */
+  margin-bottom:28px;
+  font-weight:600;
+}
+
+/* Feature grid layout
+   Displays introduction highlights */
+.features{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+  margin-bottom:28px;
+}
+
+/* Individual feature box styling */
+.feature{
+  background: rgba(47,119,255,.06);         /* ✅ works in both modes */
+  border: 1px solid var(--line);            /* ✅ consistent border */
+  padding:18px;
+  border-radius:14px;
+  font-weight:700;
+}
+
+/* Dark mode: slightly stronger feature background */
+[data-theme="dark"] .feature{
+  background: rgba(106,162,255,.10);
+}
+
+/* Small descriptive text inside each feature */
+.feature span{
+  display:block;
+  font-size:14px;
+  color: var(--muted);                      /* ✅ variable-based */
+  margin-top:6px;
+  font-weight:700;
+}
+
+/* Main call-to-action button
+   Sends user to the simulation dashboard */
+.enterBtn{
+  display:inline-block;
+  padding:16px 28px;
+  background:var(--primary);
+  color:white;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:900;
+  font-size:16px;
+  box-shadow:0 12px 22px rgba(47,119,255,.35);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.enterBtn:hover{
+  transform: translateY(-4px);
+  box-shadow:0 18px 32px rgba(47,119,255,.45);
+}
+
+/* Dark mode: button shadow a bit softer */
+[data-theme="dark"] .enterBtn{
+  box-shadow:0 12px 22px rgba(106,162,255,.22);
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP NAVIGATION BAR (SHARED UI)    -->
+<!-- Same layout as index.html for consistency -->
+<div class="topbar">
+  <div class="leftTop">
+
+    <!-- Hamburger (mobile only) -->
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+
+    <!-- Branding / Website Title -->
+    <div class="brand">
+
+<svg viewBox="0 0 120 120" width="48" height="48" fill="none">
+
+  <!-- Graduation Cap Top -->
+  <polygon points="10,40 60,20 110,40 60,60"
+           fill="#1e293b"/>
+
+  <!-- UMB Text -->
+  <text x="60" y="42"
+        text-anchor="middle"
+        font-size="14"
+        font-weight="800"
+        fill="#ffffff"
+        font-family="Poppins, sans-serif">
+        UMB
+  </text>
+
+  <!-- Cap Base -->
+  <rect x="35" y="60" width="50" height="14" rx="7"
+        fill="#334155"/>
+
+  <!-- Tassel -->
+  <circle cx="18" cy="44" r="4" fill="#3b82f6"/>
+  <line x1="18" y1="44" x2="18" y2="60"
+        stroke="#3b82f6" stroke-width="2"/>
+  <polygon points="14,66 22,66 18,56"
+           fill="#3b82f6"/>
+
+  <!-- Calendar Body (FIXED → WHITE) -->
+  <rect x="25" y="70" width="70" height="40" rx="8"
+        fill="#ffffff"/>
+
+  <!-- Calendar Top -->
+  <rect x="25" y="70" width="70" height="10"
+        fill="#1d4ed8"/>
+
+  <!-- Calendar Rings -->
+  <rect x="38" y="66" width="6" height="8" rx="2"
+        fill="#e2e8f0"/>
+  <rect x="76" y="66" width="6" height="8" rx="2"
+        fill="#e2e8f0"/>
+
+  <!-- Calendar Grid -->
+  <rect x="35" y="85" width="8" height="8" fill="#93c5fd"/>
+  <rect x="48" y="85" width="8" height="8" fill="#bfdbfe"/>
+  <rect x="61" y="85" width="8" height="8" fill="#93c5fd"/>
+  <rect x="74" y="85" width="8" height="8" fill="#bfdbfe"/>
+
+  <rect x="35" y="97" width="8" height="8" fill="#bfdbfe"/>
+  <rect x="48" y="97" width="8" height="8" fill="#93c5fd"/>
+
+  <!-- Small Check -->
+  <path d="M50 100 L54 104 L60 96"
+        stroke="#2563eb"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <!-- Big Check Box -->
+  <rect x="75" y="85" width="30" height="30" rx="6"
+        fill="#1e3a8a"/>
+
+  <path d="M82 100 L90 108 L103 90"
+        stroke="white"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+</svg>
+
+<span>Planora's APS</span>
+
+</div>
+
+    <!-- Navigation Menu -->
+    <!-- Allows switching between intro and dashboard pages -->
+    <nav class="navlinks">
+      <!-- Current active page -->
+      <a class="active" href="home.html" data-i18n="nav.home">Home</a>
+
+      <!-- Link to simulation dashboard -->
+      <a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a>
+
+      <!-- Placeholder future pages -->
+      <a href="journey.html" data-i18n="nav.journey">Journey</a>
+    </nav>
+  </div>
+
+  <div class="rightTop">
+
+<!-- Dark Mode Toggle -->
+    <!-- theme.js listens for clicks on #themeSwitch -->
+    <div class="toggle">
+      <svg class="moon" viewBox="0 0 24 24" fill="none">
+        <path d="M21 13.6A8.5 8.5 0 0 1 10.4 3 7 7 0 1 0 21 13.6Z" fill="rgba(255,255,255,.92)"/>
+      </svg>
+
+      <!-- Switch element used by dark mode script -->
+      <div class="switch" id="themeSwitch" role="switch" aria-checked="false" tabindex="0">
+        <div class="knob"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile nav drawer -->
+<nav class="mobileNav" id="mobileNav" aria-label="Mobile navigation">
+  <a class="active" href="home.html">Home</a>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="journey.html">Journey</a>
+</nav>
+
+<!-- INTRO HERO SECTION -->
+<section class="hero">
+  <div class="introCard">
+
+    <!-- Main welcome heading -->
+    <h1 data-i18n="home.h1">Welcome to Planora's Academic Planning Simulator</h1>
+
+    <!-- Short description explaining purpose of the website -->
+    <div class="subtitle" data-i18n="home.subtitle">A visual semester planning simulator that helps you balance credits, workload, and graduation progress — before registration.</div>
+
+    <!-- Feature Highlights -->
+    <div class="features">
+      <div class="feature">
+        <span data-i18n="home.f1t">📊 Workload Simulator</span>
+        <span data-i18n="home.f1d">Evaluate your semester with the workload scale meter</span>
+      </div>
+
+      <div class="feature">
+  <span data-i18n="home.f2t">🗺️ Academic Roadmap</span>
+  <span data-i18n="home.f2d">Explore a four-year roadmap for your selected major</span>
+</div>
+
+      <div class="feature">
+        <span data-i18n="home.f3t">⚡ Instant Planning</span>
+        <span data-i18n="home.f3d">No login required, build schedules instantly</span>
+      </div>
+    </div>
+
+    <!-- Takes user to the interactive simulator dashboard -->
+    <a href="dashboard.html" class="enterBtn">
+      <span data-i18n="home.enter">Enter Simulator →</span>
+    </a>
+
+  </div>
+</section>
+
+<script>
+/* Hamburger toggle */
+(function(){
+  var btn=document.getElementById('hamburgerBtn');
+  var nav=document.getElementById('mobileNav');
+  if(!btn||!nav)return;
+  function close(){nav.classList.remove('open');btn.classList.remove('open');btn.setAttribute('aria-expanded','false');}
+  btn.addEventListener('click',function(e){e.stopPropagation();nav.classList.contains('open')?close():(nav.classList.add('open'),btn.classList.add('open'),btn.setAttribute('aria-expanded','true'));});
+  nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close);});
+  document.addEventListener('click',function(e){if(!btn.contains(e.target)&&!nav.contains(e.target))close();});
+})();
+</script>
+<!-- DARK MODE SCRIPT -->
+<script src="theme.js"></script>
+</body>
+</html>

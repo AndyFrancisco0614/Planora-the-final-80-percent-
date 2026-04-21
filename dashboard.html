@@ -1,0 +1,459 @@
+<!-- =========================================================
+     dashboard.html (UPDATED)
+     - Adds a SEPARATE SUBJECT SEARCH BAR (datalist) like your other search bars
+     - Keeps the rest of your layout the same
+     - Works with app.js (expects: #subjectSearchInput + #subjectList)
+     - Includes: Course search, Subject search, Credit filter
+     ========================================================= -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>APS Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='10,40 60,20 110,40 60,60' fill='%231e293b'/%3E%3Crect x='35' y='60' width='50' height='14' rx='7' fill='%23334155'/%3E%3Ccircle cx='18' cy='44' r='4' fill='%233b82f6'/%3E%3Crect x='25' y='70' width='70' height='40' rx='8' fill='%23ffffff'/%3E%3Crect x='25' y='70' width='70' height='10' fill='%231d4ed8'/%3E%3Crect x='75' y='85' width='30' height='30' rx='6' fill='%231e3a8a'/%3E%3Cpath d='M82 100 L90 108 L103 90' stroke='white' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <meta name="description" content="Planora's Academic Planning Simulator — build your semester course plan and analyze your workload at UMass Boston." />
+  <meta name="author" content="Planora APS" />
+
+  <!-- Public Sans Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+
+body{
+  font-family: "Public Sans", sans-serif;
+}
+
+
+.navlinks a{
+  font-size:16px;
+  font-weight:800;
+}
+
+
+.brand svg{ width:64px; height:64px; }
+.brand{ display:flex; align-items:center; gap:14px; }
+.brand span{ font-size:26px; font-weight:800; }
+@media (max-width:520px){
+  .brand svg{ width:34px !important; height:34px !important; }
+  .brand span{ font-size:17px !important; }
+}
+@media (max-width:380px){ .brand span{ display:none !important; } }
+
+
+
+    /* =============================
+       Clear (✕) buttons inside inputs
+       (replicated from journey.html)
+       ============================= */
+    .inputClearWrap{
+      position:relative;
+      width:100%;
+      flex: 1 1 auto;
+    }
+    .inputClearWrap input{
+      padding-right:30px; /* space for X */
+      width:100%;
+    }
+    .clearBtn{
+      position:absolute;
+      right:10px;
+      top:50%;
+      transform:translateY(-50%);
+      font-size:14px;
+      font-weight:900;
+      cursor:pointer;
+      color:var(--muted);
+      display:none;
+      user-select:none;
+      line-height:1;
+    }
+    .clearBtn:hover{ color:#ef4444; }
+
+    /* Cleaner dashboard workload gauge */
+    .waGaugeCard{
+      position: relative;
+    }
+    .waGaugeSvg text{
+      user-select:none;
+    }
+    
+
+  </style>
+</head>
+
+<body>
+  <!-- =========================================================
+       TOP NAV BAR
+       ========================================================= -->
+  <div class="topbar">
+    <div class="leftTop">
+
+
+      <!-- Hamburger (mobile only) -->
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+
+      <!-- Branding / Website Title -->
+<div class="brand">
+
+<svg viewBox="0 0 120 120" width="48" height="48" fill="none">
+
+  <!-- Graduation Cap Top -->
+  <polygon points="10,40 60,20 110,40 60,60"
+           fill="#1e293b"/>
+
+  <!-- UMB Text -->
+  <text x="60" y="42"
+        text-anchor="middle"
+        font-size="14"
+        font-weight="800"
+        fill="#ffffff"
+        font-family="Poppins, sans-serif">
+        UMB
+  </text>
+
+  <!-- Cap Base -->
+  <rect x="35" y="60" width="50" height="14" rx="7"
+        fill="#334155"/>
+
+  <!-- Tassel -->
+  <circle cx="18" cy="44" r="4" fill="#3b82f6"/>
+  <line x1="18" y1="44" x2="18" y2="60"
+        stroke="#3b82f6" stroke-width="2"/>
+  <polygon points="14,66 22,66 18,56"
+           fill="#3b82f6"/>
+
+  <!-- Calendar Body (FIXED → WHITE) -->
+  <rect x="25" y="70" width="70" height="40" rx="8"
+        fill="#ffffff"/>
+
+  <!-- Calendar Top -->
+  <rect x="25" y="70" width="70" height="10"
+        fill="#1d4ed8"/>
+
+  <!-- Calendar Rings -->
+  <rect x="38" y="66" width="6" height="8" rx="2"
+        fill="#e2e8f0"/>
+  <rect x="76" y="66" width="6" height="8" rx="2"
+        fill="#e2e8f0"/>
+
+  <!-- Calendar Grid -->
+  <rect x="35" y="85" width="8" height="8" fill="#93c5fd"/>
+  <rect x="48" y="85" width="8" height="8" fill="#bfdbfe"/>
+  <rect x="61" y="85" width="8" height="8" fill="#93c5fd"/>
+  <rect x="74" y="85" width="8" height="8" fill="#bfdbfe"/>
+
+  <rect x="35" y="97" width="8" height="8" fill="#bfdbfe"/>
+  <rect x="48" y="97" width="8" height="8" fill="#93c5fd"/>
+
+  <!-- Small Check -->
+  <path d="M50 100 L54 104 L60 96"
+        stroke="#2563eb"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <!-- Big Check Box -->
+  <rect x="75" y="85" width="30" height="30" rx="6"
+        fill="#1e3a8a"/>
+
+  <path d="M82 100 L90 108 L103 90"
+        stroke="white"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+</svg>
+
+<span>Planora's APS</span>
+
+</div>
+
+      <nav class="navlinks">
+  <a href="home.html">Home</a>
+  <a class="active" href="dashboard.html">Dashboard</a>
+  <a href="journey.html">Journey</a>
+</nav>
+    </div>
+
+    <div class="rightTop">
+      <div class="toggle" title="Toggle dark mode">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 13.6A8.5 8.5 0 0 1 10.4 3 7 7 0 1 0 21 13.6Z" fill="rgba(255,255,255,.92)"/>
+        </svg>
+        <div class="switch" id="themeSwitch" role="switch" aria-checked="false" tabindex="0">
+          <div class="knob"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile nav drawer -->
+  <nav class="mobileNav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="home.html">Home</a>
+    <a class="active" href="dashboard.html">Dashboard</a>
+    <a href="journey.html">Journey</a>
+  </nav>
+
+  <!-- =========================================================
+       MAIN LAYOUT
+       ========================================================= -->
+  <main class="wrap">
+    <div class="grid">
+
+      <!-- =========================================================
+           LEFT PANEL: ADD COURSES
+           - NEW: Subject Search Bar (separate)
+           - Existing: Course Search Bar
+           - NEW: Credit Filter Bar (separate)
+           ========================================================= -->
+      <section class="card" aria-label="Add Courses">
+        <div class="hd" data-i18n="dash.add">Add Courses</div>
+
+        <div class="search">
+          
+
+
+          <!-- =============================
+               (NEW) SUBJECT SEARCH BAR
+               - User can type or pick a subject
+               - app.js uses: #subjectSearchInput and #subjectList
+               ============================= -->
+          <div class="subtle" style="margin-bottom:8px;" data-i18n="dash.subject">Subjects</div>
+          <div class="searchbox" style="margin-bottom:12px;">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Z" stroke="currentColor" stroke-width="2" opacity=".7"/>
+              <path d="M6 13.5V17c0 2.2 3.1 4 6 4s6-1.8 6-4v-3.5" stroke="currentColor" stroke-width="2" opacity=".7"/>
+            </svg>
+
+            <!-- Subject search input -->
+            <div class="inputClearWrap">
+              <input
+                id="subjectSearchInput"
+                placeholder=""
+                list="subjectList"
+                autocomplete="off"
+              />
+              <span class="clearBtn" id="clearSubjectBtn" title="Clear subject" aria-label="Clear subject">✕</span>
+            </div>
+
+            <!-- Datalist populated by app.js (umbSubjectList) -->
+            <datalist id="subjectList"></datalist>
+          </div>
+
+          <!-- =============================
+               COURSE SEARCH BAR
+               ============================= -->
+          <div class="subtle" style="margin-bottom:8px;" data-i18n="dash.course">Courses</div>
+          <div class="searchbox">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2" opacity=".7"/>
+              <path d="M16.8 16.8 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+            </svg>
+            <div class="inputClearWrap">
+              <input 
+                id="searchInput"
+                placeholder=""
+                autocomplete="off"
+              />
+              <span class="clearBtn" id="clearCourseBtn" title="Clear course search" aria-label="Clear course search">✕</span>
+            </div>
+          </div>
+
+          <!-- =============================
+               (NEW) CREDIT FILTER BAR
+               ============================= -->
+          <div class="subtle" style="margin-top:12px; margin-bottom:8px;" data-i18n="dash.credits">Credits</div>
+          <div class="searchbox">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 4h10M7 8h10M7 12h10M7 16h10" stroke="currentColor" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+            </svg>
+            <div class="inputClearWrap">
+              <input
+                id="creditFilterInput"
+                type="number"
+                min="0"
+                placeholder=""
+                autocomplete="off"
+              />
+              <span class="clearBtn" id="clearCreditBtn" title="Clear credit filter" aria-label="Clear credit filter">✕</span>
+            </div>
+          </div>
+
+          <div class="subtle mt10"><span>Tip: Click any course below to add it to your semester plan.</span></div>
+        </div>
+
+        <div id="courseList" class="courseList"></div>
+      </section>
+
+      <!-- =========================================================
+           MIDDLE PANEL: SEMESTER PLAN
+           ========================================================= -->
+      <section class="card" id="semesterPlanSection" aria-label="Semester Plan">
+        <div class="plan">
+          <div class="planTitle" data-i18n="dash.plan">Your Semester Plan</div>
+
+          <div id="planList" class="planList"></div>
+
+          <div class="planFooter">
+            <div>
+              <div class="totalCredits"><span data-i18n="dash.totalCreditsLabel">Total Credits:</span> <span id="totalCredits">0</span></div>
+              <div class="hint" id="prereqHint">Prereqs are simulated (warnings only).</div>
+            </div>
+            <div class="footerBtns">
+              <button class="btn secondary" id="clearBtn"><span data-i18n="dash.clear">Clear Schedule</span></button>
+              <button class="btn secondary" id="shotBtn" title="Save a PNG screenshot of the dashboard">Save Screenshot</button>
+              <button class="btn" id="saveBtn" title="Save this dashboard plan in your browser">Save Plan</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           RIGHT PANEL: WORKLOAD ANALYSIS + CREDITS DONUT
+           ========================================================= -->
+      <aside class="card" aria-label="Workload Analysis">
+  <div class="rightBox">
+
+    <div class="waHeader">
+      <div class="sectionTitle" style="margin:0;">
+        <span data-i18n="dash.workload">Workload Analysis</span>
+      </div>
+
+      <div class="subtle">
+        Clean 1–10 workload score based on credits, course count, difficulty, labs, and course level.
+      </div>
+    </div>
+
+
+    <div class="waGaugeCard">
+      <div class="waGaugeTop">
+        <div class="waGaugeTitle">Current Workload</div>
+        <div class="waBadge" id="workloadStatus"></div>
+      </div>
+
+      <!-- Taller SVG + labels INSIDE safe area (no clipping) -->
+      <svg id="gauge" class="waGaugeSvg" viewBox="0 0 300 225" aria-label="Workload gauge">
+        <!-- arc segments -->
+        <path d="M40 150 A110 110 0 0 1 85 63"  stroke="#16a34a" stroke-width="22" fill="none" stroke-linecap="round"/>
+        <path d="M85 63 A110 110 0 0 1 150 40" stroke="#84cc16" stroke-width="22" fill="none" stroke-linecap="round"/>
+        <path d="M150 40 A110 110 0 0 1 215 63" stroke="#f59e0b" stroke-width="22" fill="none" stroke-linecap="round"/>
+        <path d="M215 63 A110 110 0 0 1 260 150" stroke="#ef4444" stroke-width="22" fill="none" stroke-linecap="round"/>
+
+        <g>
+          <text x="40" y="200" text-anchor="middle" font-size="15" font-weight="900" fill="currentColor">Light</text>
+          <text x="150" y="210" text-anchor="middle" font-size="15" font-weight="900" fill="currentColor">Moderate</text>
+          <text x="258" y="200" text-anchor="middle" font-size="15" font-weight="900" fill="currentColor">Overload</text>
+        </g>
+
+        <!-- Needle Meter -->
+        <g id="needle" transform="rotate(-90 150 150)">
+          <!-- Hub ring -->
+          <circle cx="150" cy="150" r="24" fill="var(--needleHubOuter)"></circle>
+          <!-- Hub fill — panel color so score text is always readable -->
+          <circle cx="150" cy="150" r="18" fill="var(--panel)"></circle>
+          <!-- Needle starts at hub edge (150-18=132) so it never crosses the number -->
+          <path d="M150 132 L150 60"
+                stroke="var(--needle)"
+                stroke-width="7"
+                stroke-linecap="round"/>
+        </g>
+
+        <!-- Score sits outside needle group so it stays upright at all times -->
+        <text id="gaugeScore" x="150" y="150" text-anchor="middle" dominant-baseline="central"
+              font-size="17" font-weight="900" fill="currentColor">1.0</text>
+
+      </svg>
+    </div>
+
+    <div class="summary" aria-label="Summary">
+  <div class="hd summaryHd">
+    <span data-i18n="dash.summary">Summary</span>
+  </div>
+
+      <div class="row"><span class="check">✓</span> <span><span id="sumCredits">0</span> Credits Total</span></div>
+      <div class="row"><span class="check">✓</span> <span><span id="sumCourses">0</span> Courses Added</span></div>
+      <div class="row"><span class="check">✓</span> <span><span id="sumHard">0</span> Hard Courses</span></div>
+      <div class="row"><span class="check">✓</span> <span><span id="sumLab">0</span> Lab Courses</span></div>
+      <div class="row"><span class="check">✓</span> <span><span id="sumWrite">0</span> Writing-Intensive</span></div>
+    
+    <!-- Courses Added (mirrors current plan) -->
+    <div class="summary" aria-label="Courses Added" style="margin-top:14px;">
+    </div>
+    </div>
+  </div>
+</aside>
+
+
+    </div>
+  </main>
+
+
+  <script>
+    // =============================
+    // Clear (✕) buttons for inputs
+    // =============================
+    (function(){
+      function setupClear(inputId, btnId){
+        const input = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        if(!input || !btn) return;
+
+        function sync(){
+          btn.style.display = input.value ? "block" : "none";
+        }
+
+        input.addEventListener("input", sync);
+
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          input.value = "";
+          // Trigger app.js filters/listeners
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          sync();
+          input.focus();
+        });
+
+        sync();
+      }
+
+      // Run after DOM is ready
+      if(document.readyState === "loading"){
+        document.addEventListener("DOMContentLoaded", () => {
+          
+          setupClear("subjectSearchInput","clearSubjectBtn");
+          setupClear("searchInput","clearCourseBtn");
+          setupClear("creditFilterInput","clearCreditBtn");
+        });
+      } else {
+        
+        setupClear("subjectSearchInput","clearSubjectBtn");
+        setupClear("searchInput","clearCourseBtn");
+        setupClear("creditFilterInput","clearCreditBtn");
+      }
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <!-- Main dashboard logic -->
+  
+  <script>
+  /* Hamburger toggle */
+  (function(){
+    var btn=document.getElementById('hamburgerBtn');
+    var nav=document.getElementById('mobileNav');
+    if(!btn||!nav)return;
+    function close(){nav.classList.remove('open');btn.classList.remove('open');btn.setAttribute('aria-expanded','false');}
+    btn.addEventListener('click',function(e){e.stopPropagation();nav.classList.contains('open')?close():(nav.classList.add('open'),btn.classList.add('open'),btn.setAttribute('aria-expanded','true'));});
+    nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close);});
+    document.addEventListener('click',function(e){if(!btn.contains(e.target)&&!nav.contains(e.target))close();});
+  })();
+  </script>
+
+  <script src="app.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>
